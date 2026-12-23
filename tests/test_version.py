@@ -36,11 +36,12 @@ _READMES = (
 )
 
 # Only this package's own version, never the many other versions the READMEs
-# quote (Malcolm, Arkime, mcp, Python, Docker). Two shapes carry it: the sdist
-# and wheel filenames, and a handshake line naming the server next to its
-# version.
+# quote (Malcolm, Arkime, mcp, Python, Docker). Three shapes carry it: the sdist
+# and wheel filenames, a pinned install command, and a handshake line naming the
+# server next to its version.
 _README_VERSION = re.compile(
     r"mcp_server_malcolm-(?P<artifact>\d+\.\d+\.\d+)"
+    r"|mcp-server-malcolm(?:@|==)(?P<pin>\d+\.\d+\.\d+)"
     r"|mcp-server-malcolm.{0,40}?version[:=] ?'?(?P<handshake>\d+\.\d+\.\d+)'?"
 )
 
@@ -95,7 +96,7 @@ def test_the_readmes_do_not_print_a_stale_version() -> None:
     for readme in _READMES:
         for number, line in enumerate(readme.read_text(encoding="utf-8").splitlines(), 1):
             for found in _README_VERSION.finditer(line):
-                seen = found["artifact"] or found["handshake"]
+                seen = found["artifact"] or found["pin"] or found["handshake"]
                 matched += 1
                 if seen != declared:
                     stale.append(f"{readme.relative_to(_PYPROJECT.parent)}:{number} shows {seen}")

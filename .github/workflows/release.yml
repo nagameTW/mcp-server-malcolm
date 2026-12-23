@@ -13,8 +13,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
@@ -28,6 +31,7 @@ jobs:
   pypi:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: pypi
     permissions:
       id-token: write # Trusted Publishing: PyPI verifies this run's OIDC identity, no token needed
@@ -42,6 +46,7 @@ jobs:
   mcp-registry:
     needs: pypi
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       id-token: write # the registry verifies this run's GitHub OIDC identity, no token needed
@@ -50,6 +55,8 @@ jobs:
       PUBLISHER_SHA256: a06c9096dcb9727c13555b6be26c7effa707b01f06a4c561ba7a3635443cf2cc
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install mcp-publisher
         run: |
           curl -fsSL -o mcp-publisher.tar.gz "https://github.com/modelcontextprotocol/registry/releases/download/v${PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz"
@@ -61,6 +68,7 @@ jobs:
   github-release:
     needs: pypi
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write # create the GitHub Release and attach the built artifacts
     steps:
@@ -68,6 +76,9 @@ jobs:
         with:
           name: dist
           path: dist/
+      # With no "prerelease" input, this action creates a draft, uploads the files and
+      # then publishes, for every tag. Do not set "prerelease: true" without
+      # "draft: true": the action then publishes first and uploads after that.
       - uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           files: dist/*

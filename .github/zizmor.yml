@@ -1,0 +1,5 @@
+rules:
+  superfluous-actions:
+    ignore:
+      # The release step uses softprops/action-gh-release, pinned to a commit SHA.
+      - release.yml

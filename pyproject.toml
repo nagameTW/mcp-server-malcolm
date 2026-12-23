@@ -42,6 +42,9 @@ Repository = "https://github.com/nagameTW/mcp-server-malcolm"
 [project.scripts]
 mcp-server-malcolm = "mcp_server_malcolm:main"
 
+[dependency-groups]
+dev = ["pytest", "pytest-asyncio", "ruff"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"
