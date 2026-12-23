@@ -5,13 +5,13 @@ you can get from a fresh clone to a passing test run in a couple of minutes.
 
 ## Getting set up
 
-You need Python 3.11 or newer. Clone the repo and install it in editable mode
-with the test and lint tools:
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and bash.
+uv installs Python and the test and lint tools:
 
 ```bash
 git clone https://github.com/nagameTW/mcp-server-malcolm
 cd mcp-server-malcolm
-pip install -e . pytest pytest-asyncio ruff
+./scripts/check.sh
 ```
 
 The tests don't reach a real Malcolm instance, so you don't need one to work on
@@ -19,15 +19,12 @@ most changes. The HTTP client is stubbed in the seam tests.
 
 ## Before you open a pull request
 
-Run the same three checks CI runs:
+Run `./scripts/check.sh` again. It must end with `check: all passed`. CI runs the
+same script on every supported Python version, and a second job checks the
+workflow files.
 
-```bash
-ruff check src tests
-ruff format --check src tests
-pytest
-```
-
-If `ruff format --check` complains, `ruff format src tests` fixes it in place.
+If the format check complains, `uv run ruff format src tests` fixes it in place.
+To run one test file, use `uv run pytest tests/test_config.py`.
 
 ## How the code is laid out
 
@@ -68,6 +65,17 @@ review that can't land.
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org):
 `feat:`, `fix:`, `docs:`, `chore:`, and so on. That keeps the changelog and the
 version bumps honest.
+
+## Using AI tools
+
+You may use AI tools. You are responsible for what you submit.
+
+- Say in the pull request or issue if AI helped, which tool, and how much. You
+  don't need to mention spelling and grammar fixes.
+- Explain the change in your own words. Don't paste AI replies into review
+  threads.
+- Run the code and the checks yourself. Say what you ran and what happened.
+- Don't let an agent or a bot open issues, pull requests or comments on its own.
 
 ## Reporting bugs and asking for features
 

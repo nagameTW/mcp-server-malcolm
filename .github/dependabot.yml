@@ -8,6 +8,9 @@ updates:
     directory: "/"
     schedule:
       interval: monthly
+    # Wait before a version update. Security updates ignore this.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       python-security:
@@ -20,6 +23,9 @@ updates:
     directory: "/"
     schedule:
       interval: monthly
+    # Wait before a version update. Security updates ignore this.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       actions:

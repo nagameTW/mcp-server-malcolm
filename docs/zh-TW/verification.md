@@ -19,7 +19,21 @@ uv run --with mcp python scripts/api_parity_check.py
 
 ## 這些文件在哪裡測過
 
-[安裝與註冊](install.md)裡的安裝和它的檢查指令，以及 Claude Code 註冊，都是在 macOS 26/arm64（Python 3.14.6）上照印出來的樣子跑過的，錯誤訊息一律原文照抄。[Python（直接 import）](python.md#python直接-import)那一節的呼叫，是對 Malcolm 公開的 training instance 跑的。[疑難排解](troubleshooting.md)裡的錯誤訊息和容器的說明，這次改版沒有重跑。凡是只從原始碼推論、沒有實際執行，或根本沒測到的（x86_64 主機、GUI 的 MCP 客戶端、五個 write class 裡的四個），都會在該處寫明。
+| 項目 | 環境 | 時間 |
+| --- | --- | --- |
+| README 快速開始的指令，使用 `uvx` 0.13.1 與 Claude Code 2.1.354，家目錄為新建。`malcolm_ping` 透過 MCP Python SDK 呼叫本機的假伺服器 | Linux x86_64，Python 3.12.3 | 2026-12-23 |
+| 1.2.1 的 `uvx`、`pipx install` 與 `pipx run`。在虛擬環境外執行 `pip install`，結果為失敗 | Debian 13 容器，x86_64，Python 3.13.5 | 2026-12-23 |
+| [疑難排解](troubleshooting.md)的錯誤訊息，使用本機的假伺服器。`All connection attempts failed` 取自先前的執行 | Linux x86_64，Python 3.12.3 與 3.14.7 | 2026-12-23 |
+| 在虛擬環境以 `pip install` 安裝 1.2.1，並註冊到 Claude Code | macOS 26，arm64，Python 3.14.6 | 1.2.1 發布時 |
+| 給其他客戶端的 JSON 區塊，透過 MCP Python SDK 的 `stdio_client` 執行。當時的 command 為 `mcp-server-malcolm` | macOS 26，arm64 | 1.2.1 發布時 |
+| [Python（直接 import）](python.md#python直接-import)的呼叫 | Malcolm 公開的 training instance | 1.2.1 發布時 |
+| 單元測試，Python 3.11 到 3.14 | CI 的 Ubuntu | 每個 PR |
+
+未測試：Windows、Claude Desktop 等圖形介面的客戶端，以及五個 write class 中的四個在真實 Malcolm 上的行為。[在容器裡執行](container.md)的說明在本次改版未重新執行。
+
+Malcolm 安裝時產生的憑證，說明取自 Malcolm repo 的 `generate_web_certs`，讀取日期為 2026-12-23。以相同形式的憑證對假伺服器測試，驗證失敗。
+
+安裝 1.2.1 時共有 32 個套件，伺服器本身是純 Python。在上列兩種平台上，含有編譯程式碼的相依套件都使用預先建好的套件。
 
 ## 用到的 Malcolm API 端點
 

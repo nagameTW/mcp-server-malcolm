@@ -8,19 +8,39 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  test:
+  check:
+    # Branch protection requires these exact names, for example "test (3.11)".
+    name: test (${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.11", "3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install -e . pytest pytest-asyncio ruff
-      - run: ruff check src tests
-      - run: ruff format --check src tests
-      - run: pytest -q
+      - run: pipx install uv==0.14.0
+      - run: ./scripts/check.sh
+        env:
+          UV_PYTHON: ${{ matrix.python-version }}
+
+  # One name that stays the same when the matrix changes.
+  test:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "$RESULT" = "success"
+        env:
+          RESULT: ${{ needs.check.result }}

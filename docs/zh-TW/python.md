@@ -103,7 +103,7 @@ UpstreamError:   status=404  message=Client error '404 Not Found' for url
 UpstreamError:   status=None message=
 ```
 
-最後那一筆，就是 [第一次呼叫失敗時](troubleshooting.md#第一次呼叫失敗時) 講的那個空錯誤訊息在函式庫這一側的樣子：`str(exc)` 是空字串。追下去發現它已經不在這個專案的程式碼裡，而是 `httpx.ConnectTimeout.__str__()`——對同一台主機，改用裸的 `httpx.AsyncClient` 呼叫也一樣是空的。要偵測主機連不上，就判斷 `exc.status is None`；訊息不會告訴你任何事。
+最後一筆是主機連不上的情況。`str(exc)` 是空字串，而 MCP 工具會回報 [ConnectTimeout](troubleshooting.md#connecttimeout-或-all-connection-attempts-failed)。追下去發現它已經不在這個專案的程式碼裡，而是 `httpx.ConnectTimeout.__str__()`——對同一台主機，改用裸的 `httpx.AsyncClient` 呼叫也一樣是空的。要偵測主機連不上，就判斷 `exc.status is None`；訊息不會告訴你任何事。
 
 **流量上限是用等的，不是拋錯。**`MALCOLM_MAX_CONCURRENCY`（預設 8）和 `MALCOLM_MAX_REQUESTS_PER_MINUTE`（預設 600）同時也是建構子參數 `max_concurrency` 與 `max_requests_per_minute`。把 `max_requests_per_minute=2`，對 Malcolm 公開的 training instance 連續呼叫三次 `ping()`，完成時間是：
 

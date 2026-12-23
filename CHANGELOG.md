@@ -18,8 +18,18 @@ All notable changes to this project are recorded here. The format follows
   ones. To update an existing one, run
   `pip install --upgrade httpx2 httpcore2 cryptography opentelemetry-api`.
 
+### Added
+
+- **`docs/agent-install.md`**, installation steps for a coding agent. The user
+  types the password in their own terminal, not in the chat.
+
 ### Changed
 
+- The documentation installs the server with `uvx`. The earlier first command,
+  `pip install`, fails on Debian, Ubuntu and similar systems. The README adds
+  steps to update and remove the server, and a table of first-call errors.
+- The certificate instructions move to the troubleshooting page, and give the
+  steps for each case.
 - The GitHub Actions in CI and release move to their current releases, still
   pinned to commit SHAs. `gh-action-pypi-publish` 1.14.3 carries a security fix
   of its own (GHSA-5xjx-3w67-w9x9).

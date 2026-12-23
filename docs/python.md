@@ -103,7 +103,7 @@ UpstreamError:   status=404  message=Client error '404 Not Found' for url
 UpstreamError:   status=None message=
 ```
 
-That last one is the library-side view of the empty error message described under [When the first call fails](troubleshooting.md#when-the-first-call-fails): `str(exc)` is the empty string. It was traced past this project's code to `httpx.ConnectTimeout.__str__()`, which is empty for the same host when called through a bare `httpx.AsyncClient`. Branch on `exc.status is None` to detect an unreachable host; the message will not tell you anything.
+The last one is an unreachable host. `str(exc)` is the empty string, although the MCP tools report it as [ConnectTimeout](troubleshooting.md#connecttimeout-or-all-connection-attempts-failed). It was traced past this project's code to `httpx.ConnectTimeout.__str__()`, which is empty for the same host when called through a bare `httpx.AsyncClient`. Branch on `exc.status is None` to detect an unreachable host; the message will not tell you anything.
 
 **Rate limiting holds, it does not raise.** `MALCOLM_MAX_CONCURRENCY` (default 8) and `MALCOLM_MAX_REQUESTS_PER_MINUTE` (default 600) also exist as the constructor arguments `max_concurrency` and `max_requests_per_minute`. With `max_requests_per_minute=2`, three sequential `ping()` calls against Malcolm's public training instance completed at:
 

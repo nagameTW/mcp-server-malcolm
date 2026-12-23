@@ -16,7 +16,7 @@
 
 這些預設值是從程式碼讀出來的（`client.py:340-350`）：三個連線變數都沒設時，server 會拿 `admin`/`admin` 去連 `https://localhost`。30 秒的 timeout 同樣是讀原始碼得來的，沒有實際計時。
 
-關於 TLS：驗證預設開啟，而 Malcolm 出廠是自簽憑證。把 `MALCOLM_SSL_VERIFY` 指向 Malcolm 的 CA bundle，只有在 Malcolm 的 server 憑證帶有對應你連線主機名的 `subjectAltName` 時才有用 — Malcolm 自己的 setup 產出的憑證沒有 SAN 擴充欄位，所以就算 CA 指對了驗證還是會失敗。遠端的 Malcolm 請換上 SAN 正確的憑證。`MALCOLM_SSL_VERIFY="false"` 是完全關閉驗證，只有隔離的 localhost 實驗環境能接受；走網路的話，憑證和查詢結果都會經過未經驗證的通道。
+憑證驗證預設開啟。Malcolm 安裝時產生的憑證不包含主機名稱，無法通過驗證。先為 `MALCOLM_URL` 的主機名稱安裝憑證，再把 `MALCOLM_SSL_VERIFY` 設為簽發該憑證的 CA 憑證檔。步驟見 [CERTIFICATE_VERIFY_FAILED](troubleshooting.md#certificate_verify_failed)。`false` 會關閉驗證，只能用在隔離的實驗用電腦。經過網路時，密碼與查詢結果會送到未經驗證的主機。
 
 ## 設定參考
 
