@@ -6,6 +6,24 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- **`uv.lock` moves to patched versions of four indirect dependencies.** They
+  come in through `mcp`: `httpx2` and `httpcore2` 2.18.1, `cryptography` 51.0.1
+  and `opentelemetry-api` 1.46.2. This closes nine advisories. The server runs
+  over stdio and does not call the affected `httpx2`, `httpcore2` or
+  `cryptography` code. `mcp` does read trace headers from the requests of the
+  connected client, so the two `opentelemetry-api` advisories do apply. The
+  published package does not pin these versions. A new install gets the patched
+  ones. To update an existing one, run
+  `pip install --upgrade httpx2 httpcore2 cryptography opentelemetry-api`.
+
+### Changed
+
+- The GitHub Actions in CI and release move to their current releases, still
+  pinned to commit SHAs. `gh-action-pypi-publish` 1.14.3 carries a security fix
+  of its own (GHSA-5xjx-3w67-w9x9).
+
 ## [1.2.1] - 2026-10-13
 
 ### Changed
