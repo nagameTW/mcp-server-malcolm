@@ -59,6 +59,7 @@ body:
         - arkime-tag
         - hunt-job
         - pcap-upload
+        - arkime-view
   - type: textarea
     id: logs
     attributes:

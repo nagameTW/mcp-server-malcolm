@@ -6,6 +6,11 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-23
+
+This release makes installation and the first connection easier. The tools are
+the same as in 1.2.1.
+
 ### Security
 
 - **`uv.lock` moves to patched versions of four indirect dependencies.** They
@@ -33,6 +38,13 @@ All notable changes to this project are recorded here. The format follows
 - The GitHub Actions in CI and release move to their current releases, still
   pinned to commit SHAs. `gh-action-pypi-publish` 1.14.3 carries a security fix
   of its own (GHSA-5xjx-3w67-w9x9).
+
+### Fixed
+
+- **A wrong `MALCOLM_SSL_VERIFY` path now gives a useful error.** When the CA
+  certificate file is missing, unreadable or not a certificate, the message
+  names the setting, the path and the reason. Before, it was only
+  `Error executing tool malcolm_ping`.
 
 ## [1.2.1] - 2026-10-13
 
@@ -1105,5 +1117,6 @@ tools instead of guessing at field names and filter syntax.
 - Read-only by default. Writes are additive only: this version has no tool that
   deletes data, removes a tag, or touches user accounts.
 
-[Unreleased]: https://github.com/nagameTW/mcp-server-malcolm/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/nagameTW/mcp-server-malcolm/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/nagameTW/mcp-server-malcolm/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/nagameTW/mcp-server-malcolm/releases/tag/v1.2.1
