@@ -15,6 +15,7 @@ These tests pin the three halves of the rule:
 from __future__ import annotations
 
 import ast
+import json
 import pathlib
 
 import httpx
@@ -389,8 +390,9 @@ async def test_a_pruned_extracted_file_is_a_finding_not_a_failure():
 
     result = await _every_tool(handler).call_tool("malcolm_extract_file", {"filename": "a.exe"})
     assert result.is_error is False
-    text = tool_text(result).lower()
-    assert '"found": false' in text and "prune" in text
+    text = tool_text(result)
+    assert json.loads(text)["found"] is False
+    assert "prune" in text.lower()
 
 
 @pytest.mark.asyncio
