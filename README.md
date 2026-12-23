@@ -44,7 +44,7 @@ The server sends requests only to the Malcolm that you configure. The results go
 **1. Download and check the server.** This does not connect to Malcolm.
 
 ```bash
-uvx mcp-server-malcolm@1.2.1 < /dev/null
+uvx mcp-server-malcolm@1.2.2 < /dev/null
 ```
 
 The last line of the output is:
@@ -66,7 +66,7 @@ claude mcp add malcolm --scope user \
   -e MALCOLM_URL=https://malcolm.example \
   -e MALCOLM_USERNAME=analyst \
   -e MALCOLM_PASSWORD="$MALCOLM_PASSWORD" \
-  -- uvx mcp-server-malcolm@1.2.1
+  -- uvx mcp-server-malcolm@1.2.2
 ```
 
 Claude Code stores these values, and the password, as plain text in `~/.claude.json`.

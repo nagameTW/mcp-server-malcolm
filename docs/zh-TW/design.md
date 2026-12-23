@@ -25,7 +25,7 @@ write 開關全都不設時，一次 `initialize` 加 `tools/list` 回的是：
 
 ```
 protocol_version: 2025-11-25
-server_info:      name='mcp-server-malcolm' version='1.2.1'
+server_info:      name='mcp-server-malcolm' version='1.2.2'
 capabilities:     prompts, resources (subscribe=false), tools — all list_changed=false
 instructions:     3753 characters
 tools:            51
@@ -39,7 +39,7 @@ resources:        2  — malcolm://fields/malcolm, malcolm://fields/arkime
 server/discover  capabilities: prompts, resources (subscribe=true), tools — all listChanged=true
                  cacheScope=private  ttlMs=0  resultType=complete
 tools/list       51 個工具，cacheScope=public ttlMs=3600000 resultType=complete
-結果的 _meta     io.modelcontextprotocol/serverInfo = {name: mcp-server-malcolm, version: 1.2.1}
+結果的 _meta     io.modelcontextprotocol/serverInfo = {name: mcp-server-malcolm, version: 1.2.2}
 ```
 
 兩個世代對 `listChanged` 的說法不一致，而說多了的是新世代那邊：SDK 在那裡宣告 `listChanged=true`，但這個 server 在 `create_server()` 裡一次註冊完所有東西，從不送變更通知。這不會出事，因為不會變的清單也就無所謂沒有通知，但別把程式建立在那個承諾上。
