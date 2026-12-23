@@ -392,7 +392,7 @@ wheels = [
 
 [[package]]
 name = "mcp-server-malcolm"
-version = "1.2.1"
+version = "1.2.2"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },

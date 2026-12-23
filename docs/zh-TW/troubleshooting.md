@@ -33,16 +33,16 @@ claude mcp add malcolm --scope user \
   -e MALCOLM_USERNAME=analyst \
   -e MALCOLM_PASSWORD="$MALCOLM_PASSWORD" \
   -e MALCOLM_SSL_VERIFY=/path/to/malcolm-ca.crt \
-  -- uvx mcp-server-malcolm@1.2.1
+  -- uvx mcp-server-malcolm@1.2.2
 ```
 
-### 工具名稱之後沒有文字
+### 無法載入 CA 憑證檔
 
 ```text
-Error executing tool malcolm_ping
+Error executing tool malcolm_ping: MALCOLM_SSL_VERIFY: cannot load the CA certificate file '/path/to/malcolm-ca.crt': No such file or directory
 ```
 
-原因之一是 `MALCOLM_SSL_VERIFY` 指向不存在的檔案。更正路徑。
+`MALCOLM_SSL_VERIFY` 的路徑錯誤，或檔案不是可讀取的 PEM 格式憑證。訊息的結尾寫出原因。更正路徑或檔案。1.2.1 以前的版本只顯示 `Error executing tool malcolm_ping`。
 
 ### 401 Unauthorized
 

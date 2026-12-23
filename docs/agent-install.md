@@ -3,7 +3,7 @@
 You are installing Malcolm MCP Server for your user. It lets an MCP client query a Malcolm network traffic analysis instance. These steps are for Claude Code. For another client, use the JSON block in [install.md](install.md#other-mcp-clients) for step 3.
 
 - Source: <https://github.com/nagameTW/mcp-server-malcolm>, MIT license.
-- Version: `1.2.1`, from PyPI.
+- Version: `1.2.2`, from PyPI.
 - It changes only: the `malcolm` entry in `~/.claude.json`, and the cache of `uv`.
 
 ## Rules
@@ -32,10 +32,10 @@ Expected: both commands print a version. If `uvx` is missing, ask the user to in
 claude mcp list
 ```
 
-If a line starts with `malcolm:` and contains `mcp-server-malcolm@1.2.1`, go to step 4. If it starts with `malcolm:` and shows something else, stop and ask the user. If no line starts with `malcolm:`, continue.
+If a line starts with `malcolm:` and contains `mcp-server-malcolm@1.2.2`, go to step 4. If it starts with `malcolm:` and shows something else, stop and ask the user. If no line starts with `malcolm:`, continue.
 
 ```bash
-uvx mcp-server-malcolm@1.2.1 < /dev/null
+uvx mcp-server-malcolm@1.2.2 < /dev/null
 ```
 
 Expected: exit code 0, and this last line:
@@ -61,7 +61,7 @@ read -rs MALCOLM_PASSWORD
 ```
 
 ```bash
-claude mcp add malcolm --scope user -e MALCOLM_URL=https://malcolm.example -e MALCOLM_USERNAME=analyst -e MALCOLM_PASSWORD="$MALCOLM_PASSWORD" -- uvx mcp-server-malcolm@1.2.1
+claude mcp add malcolm --scope user -e MALCOLM_URL=https://malcolm.example -e MALCOLM_USERNAME=analyst -e MALCOLM_PASSWORD="$MALCOLM_PASSWORD" -- uvx mcp-server-malcolm@1.2.2
 ```
 
 Expected: `Added stdio MCP server malcolm`. If it prints `already exists`, nothing changed.
@@ -75,7 +75,7 @@ claude mcp list
 Expected: this line. It shows that the client can start the server, not that Malcolm answers.
 
 ```text
-malcolm: uvx mcp-server-malcolm@1.2.1 - ✔ Connected
+malcolm: uvx mcp-server-malcolm@1.2.2 - ✔ Connected
 ```
 
 Then ask the user to start a new Claude Code session and to ask for `malcolm_ping`. Expected result:

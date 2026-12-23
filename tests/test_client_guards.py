@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -316,6 +317,30 @@ async def test_transport_failure_becomes_upstream_error_without_a_status():
         await c.post("/mapi/document", {"limit": 1})
     assert err.value.status is None
     assert "hunter2" not in str(err.value)
+
+
+async def test_a_missing_ca_file_is_named_with_the_reason(tmp_path: Path):
+    """httpx raises a bare FileNotFoundError here, which the MCP boundary reduces
+    to "Error executing tool malcolm_ping" with no cause and no path."""
+    ca = tmp_path / "missing-ca.crt"
+    client = MalcolmClient(base_url="https://malcolm.example", ssl_verify=str(ca))
+    with pytest.raises(UpstreamError) as caught:
+        await client.ping()
+    text = str(caught.value)
+    assert "MALCOLM_SSL_VERIFY" in text
+    assert str(ca) in text
+    assert "No such file or directory" in text
+    assert caught.value.status is None
+
+
+async def test_a_ca_file_that_is_not_a_certificate_is_named_too(tmp_path: Path):
+    ca = tmp_path / "not-a-certificate.crt"
+    ca.write_text("not a certificate", encoding="utf-8")
+    client = MalcolmClient(base_url="https://malcolm.example", ssl_verify=str(ca))
+    with pytest.raises(UpstreamError) as caught:
+        await client.ping()
+    assert "MALCOLM_SSL_VERIFY" in str(caught.value)
+    assert str(ca) in str(caught.value)
 
 
 async def test_get_raw_converts_transport_failure_but_hands_status_to_the_caller():

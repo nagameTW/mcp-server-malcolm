@@ -43,7 +43,7 @@ Malcolm MCP Server 讓 AI agent 查詢 [Malcolm](https://malcolm.fyi) 裡的網�
 **1. 下載並檢查伺服器。**這一步不會連線到 Malcolm。
 
 ```bash
-uvx mcp-server-malcolm@1.2.1 < /dev/null
+uvx mcp-server-malcolm@1.2.2 < /dev/null
 ```
 
 輸出的最後一行是：
@@ -65,7 +65,7 @@ claude mcp add malcolm --scope user \
   -e MALCOLM_URL=https://malcolm.example \
   -e MALCOLM_USERNAME=analyst \
   -e MALCOLM_PASSWORD="$MALCOLM_PASSWORD" \
-  -- uvx mcp-server-malcolm@1.2.1
+  -- uvx mcp-server-malcolm@1.2.2
 ```
 
 Claude Code 會把這些值以明文存在 `~/.claude.json`，密碼也包含在內。

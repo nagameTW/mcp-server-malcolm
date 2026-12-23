@@ -382,20 +382,32 @@ class MalcolmClient:
         # client and leak the first one's connection pool (unclosed sockets).
         async with self._http_lock:
             if self._http is None or self._http.is_closed:
-                self._http = httpx.AsyncClient(
-                    base_url=self._base_url,
-                    auth=self._auth,
-                    verify=self._ssl_verify,
-                    # Short connect budget: a dead/unreachable host must fail in
-                    # seconds, not hang the full read timeout on every call.
-                    timeout=httpx.Timeout(self._timeout, connect=5.0),
-                    # The pool is where bounded concurrency already exists:
-                    # httpx queues anything over max_connections, so no separate
-                    # semaphore has to be threaded through every call site.
-                    limits=httpx.Limits(max_connections=self._max_concurrency),
-                    event_hooks={"request": [self._rate_limit]},
-                    follow_redirects=True,
-                )
+                try:
+                    self._http = httpx.AsyncClient(
+                        base_url=self._base_url,
+                        auth=self._auth,
+                        verify=self._ssl_verify,
+                        # Short connect budget: a dead/unreachable host must fail in
+                        # seconds, not hang the full read timeout on every call.
+                        timeout=httpx.Timeout(self._timeout, connect=5.0),
+                        # The pool is where bounded concurrency already exists:
+                        # httpx queues anything over max_connections, so no separate
+                        # semaphore has to be threaded through every call site.
+                        limits=httpx.Limits(max_connections=self._max_concurrency),
+                        event_hooks={"request": [self._rate_limit]},
+                        follow_redirects=True,
+                    )
+                except OSError as exc:
+                    # httpx loads the CA file here. A missing or unreadable file, or
+                    # one with no certificate (ssl.SSLError), raises an OSError that
+                    # does not name the file.
+                    if not isinstance(self._ssl_verify, str):
+                        raise
+                    reason = exc.strerror or type(exc).__name__
+                    raise UpstreamError(
+                        "MALCOLM_SSL_VERIFY: cannot load the CA certificate file "
+                        f"{self._ssl_verify!r}: {reason}"
+                    ) from exc
             return self._http
 
     @_upstream

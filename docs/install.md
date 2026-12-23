@@ -10,16 +10,16 @@ Use one of these. Each needs an internet connection to PyPI.
 
 | Tool | Command that starts the server | Install step |
 | --- | --- | --- |
-| [uv](https://docs.astral.sh/uv/getting-started/installation/) | `uvx mcp-server-malcolm@1.2.1` | None. `uvx` downloads the server on first use. |
-| [pipx](https://pipx.pypa.io/) | `mcp-server-malcolm` | `pipx install mcp-server-malcolm==1.2.1` |
-| pip, in a virtual environment | `/path/to/.venv/bin/mcp-server-malcolm` | `pip install mcp-server-malcolm==1.2.1` |
+| [uv](https://docs.astral.sh/uv/getting-started/installation/) | `uvx mcp-server-malcolm@1.2.2` | None. `uvx` downloads the server on first use. |
+| [pipx](https://pipx.pypa.io/) | `mcp-server-malcolm` | `pipx install mcp-server-malcolm==1.2.2` |
+| pip, in a virtual environment | `/path/to/.venv/bin/mcp-server-malcolm` | `pip install mcp-server-malcolm==1.2.2` |
 
 `pipx` and `pip` need Python 3.11 or newer. `uv` downloads Python if necessary. Outside a virtual environment, `pip` stops with `externally-managed-environment` on Debian, Ubuntu and similar systems.
 
 Check the installation. Close stdin, so that the server exits after it starts:
 
 ```bash
-uvx mcp-server-malcolm@1.2.1 < /dev/null
+uvx mcp-server-malcolm@1.2.2 < /dev/null
 ```
 
 ```text
@@ -45,7 +45,7 @@ claude mcp add malcolm --scope user \
   -e MALCOLM_URL=https://malcolm.example \
   -e MALCOLM_USERNAME=analyst \
   -e MALCOLM_PASSWORD="$MALCOLM_PASSWORD" \
-  -- uvx mcp-server-malcolm@1.2.1
+  -- uvx mcp-server-malcolm@1.2.2
 ```
 
 Each `-e` sets one environment variable for the server. Everything after `--` is the command that starts it.
@@ -57,7 +57,7 @@ claude mcp list
 ```
 
 ```text
-malcolm: uvx mcp-server-malcolm@1.2.1 - ✔ Connected
+malcolm: uvx mcp-server-malcolm@1.2.2 - ✔ Connected
 ```
 
 `--scope` sets where Claude Code stores the entry:
@@ -77,7 +77,7 @@ For the `project` scope, each person sets `MALCOLM_PASSWORD` in their own shell.
   "mcpServers": {
     "malcolm": {
       "command": "uvx",
-      "args": ["mcp-server-malcolm@1.2.1"],
+      "args": ["mcp-server-malcolm@1.2.2"],
       "env": {
         "MALCOLM_URL": "https://malcolm.example",
         "MALCOLM_USERNAME": "analyst",
@@ -97,7 +97,7 @@ Add this block to the configuration file of the client. Claude Desktop uses `cla
   "mcpServers": {
     "malcolm": {
       "command": "uvx",
-      "args": ["mcp-server-malcolm@1.2.1"],
+      "args": ["mcp-server-malcolm@1.2.2"],
       "env": {
         "MALCOLM_URL": "https://malcolm.example",
         "MALCOLM_USERNAME": "analyst",

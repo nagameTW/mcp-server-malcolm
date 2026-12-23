@@ -31,7 +31,7 @@ With no write flags set, an `initialize` plus `tools/list` returns:
 
 ```
 protocol_version: 2025-11-25
-server_info:      name='mcp-server-malcolm' version='1.2.1'
+server_info:      name='mcp-server-malcolm' version='1.2.2'
 capabilities:     prompts, resources (subscribe=false), tools — all list_changed=false
 instructions:     3753 characters
 tools:            51
@@ -45,7 +45,7 @@ resources:        2  — malcolm://fields/malcolm, malcolm://fields/arkime
 server/discover  capabilities: prompts, resources (subscribe=true), tools — all listChanged=true
                  cacheScope=private  ttlMs=0  resultType=complete
 tools/list       51 tools, cacheScope=public ttlMs=3600000 resultType=complete
-_meta on results io.modelcontextprotocol/serverInfo = {name: mcp-server-malcolm, version: 1.2.1}
+_meta on results io.modelcontextprotocol/serverInfo = {name: mcp-server-malcolm, version: 1.2.2}
 ```
 
 The two eras disagree about `listChanged`, and the modern side is the one that overstates: the SDK advertises `listChanged=true` there, while this server registers everything once in `create_server()` and never emits a change notification. Harmless, because a list that cannot change cannot go unannounced, but do not build on the promise.

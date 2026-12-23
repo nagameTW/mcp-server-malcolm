@@ -10,16 +10,16 @@ Claude Code 最短的步驟在 [README](../../README.zh-TW.md#快速開始)。�
 
 | 工具 | 啟動伺服器的指令 | 安裝步驟 |
 | --- | --- | --- |
-| [uv](https://docs.astral.sh/uv/getting-started/installation/) | `uvx mcp-server-malcolm@1.2.1` | 無。`uvx` 在第一次使用時下載伺服器。 |
-| [pipx](https://pipx.pypa.io/) | `mcp-server-malcolm` | `pipx install mcp-server-malcolm==1.2.1` |
-| 虛擬環境裡的 pip | `/path/to/.venv/bin/mcp-server-malcolm` | `pip install mcp-server-malcolm==1.2.1` |
+| [uv](https://docs.astral.sh/uv/getting-started/installation/) | `uvx mcp-server-malcolm@1.2.2` | 無。`uvx` 在第一次使用時下載伺服器。 |
+| [pipx](https://pipx.pypa.io/) | `mcp-server-malcolm` | `pipx install mcp-server-malcolm==1.2.2` |
+| 虛擬環境裡的 pip | `/path/to/.venv/bin/mcp-server-malcolm` | `pip install mcp-server-malcolm==1.2.2` |
 
 `pipx` 與 `pip` 需要 Python 3.11 以上。`uv` 會在需要時下載 Python。在 Debian、Ubuntu 等系統上，若不使用虛擬環境，`pip` 會以 `externally-managed-environment` 錯誤停止。
 
 檢查安裝結果。關閉 stdin，伺服器啟動後就會結束：
 
 ```bash
-uvx mcp-server-malcolm@1.2.1 < /dev/null
+uvx mcp-server-malcolm@1.2.2 < /dev/null
 ```
 
 ```text
@@ -45,7 +45,7 @@ claude mcp add malcolm --scope user \
   -e MALCOLM_URL=https://malcolm.example \
   -e MALCOLM_USERNAME=analyst \
   -e MALCOLM_PASSWORD="$MALCOLM_PASSWORD" \
-  -- uvx mcp-server-malcolm@1.2.1
+  -- uvx mcp-server-malcolm@1.2.2
 ```
 
 每個 `-e` 為伺服器設定一個環境變數。`--` 之後是啟動伺服器的指令。
@@ -57,7 +57,7 @@ claude mcp list
 ```
 
 ```text
-malcolm: uvx mcp-server-malcolm@1.2.1 - ✔ Connected
+malcolm: uvx mcp-server-malcolm@1.2.2 - ✔ Connected
 ```
 
 `--scope` 決定設定的存放位置：
@@ -77,7 +77,7 @@ malcolm: uvx mcp-server-malcolm@1.2.1 - ✔ Connected
   "mcpServers": {
     "malcolm": {
       "command": "uvx",
-      "args": ["mcp-server-malcolm@1.2.1"],
+      "args": ["mcp-server-malcolm@1.2.2"],
       "env": {
         "MALCOLM_URL": "https://malcolm.example",
         "MALCOLM_USERNAME": "analyst",
@@ -97,7 +97,7 @@ malcolm: uvx mcp-server-malcolm@1.2.1 - ✔ Connected
   "mcpServers": {
     "malcolm": {
       "command": "uvx",
-      "args": ["mcp-server-malcolm@1.2.1"],
+      "args": ["mcp-server-malcolm@1.2.2"],
       "env": {
         "MALCOLM_URL": "https://malcolm.example",
         "MALCOLM_USERNAME": "analyst",
