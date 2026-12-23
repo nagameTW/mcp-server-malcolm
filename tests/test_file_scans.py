@@ -280,9 +280,9 @@ async def test_file_scans_takes_the_disk_name_from_a_scan_record():
         "result": {"file": {"name": "/zeek/extract_files/HTTP-abc-def.exe"}}
     }
     mcp = _tools(_docs_handler([doc]))
-    out = str(await mcp.call_tool("malcolm_file_scans", {}))
+    out = tool_text(await mcp.call_tool("malcolm_file_scans", {}))
 
-    assert '"extracted": "HTTP-abc-def.exe"' in out
+    assert json.loads(out)["files"][0]["extracted"] == "HTTP-abc-def.exe"
     assert "not extracted" not in out.lower()
 
 
