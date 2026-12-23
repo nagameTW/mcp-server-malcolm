@@ -1,161 +1,140 @@
 # Install and register
 
-You don't write any code to use this. An MCP client (Claude Code, Claude Desktop, Cursor, …) launches the server as a subprocess and talks to it over stdio; your job is to tell the client how to launch it and which credentials to inject.
+An MCP client, such as Claude Code or Claude Desktop, starts the server for you and talks to it over stdio. Tell the client two things: the command that starts the server, and how to connect to Malcolm.
 
-[Where these docs were tested](verification.md#where-these-docs-were-tested) lists which commands on this page were run as printed for this revision, and on what platform. Error text quoted from those runs is verbatim.
+The [README](../README.md#quick-start) has the shortest path for Claude Code. This page covers other clients and other ways to install. For a container, read [Run in a container](container.md).
 
 ## 1. Install
 
-You need Python 3.11 or newer, a Malcolm instance with API access, and an HTTPS route to it.
+Use one of these. Each needs an internet connection to PyPI.
+
+| Tool | Command that starts the server | Install step |
+| --- | --- | --- |
+| [uv](https://docs.astral.sh/uv/getting-started/installation/) | `uvx mcp-server-malcolm@1.2.1` | None. `uvx` downloads the server on first use. |
+| [pipx](https://pipx.pypa.io/) | `mcp-server-malcolm` | `pipx install mcp-server-malcolm==1.2.1` |
+| pip, in a virtual environment | `/path/to/.venv/bin/mcp-server-malcolm` | `pip install mcp-server-malcolm==1.2.1` |
+
+`pipx` and `pip` need Python 3.11 or newer. `uv` downloads Python if necessary. Outside a virtual environment, `pip` stops with `externally-managed-environment` on Debian, Ubuntu and similar systems.
+
+Check the installation. Close stdin, so that the server exits after it starts:
 
 ```bash
-pip install mcp-server-malcolm      # published release
+uvx mcp-server-malcolm@1.2.1 < /dev/null
 ```
 
-Check the install by starting the server with stdin closed. It prints its write-class banner, reaches EOF, and exits 0:
-
-```bash
-$ mcp-server-malcolm < /dev/null
+```text
 [mcp-server-malcolm] write classes: alerting=off arkime-tag=off hunt-job=off pcap-upload=off arkime-view=off
-$ echo $?
-0
 ```
 
-Nothing has to be configured for the process to start. Connection settings are read at startup but not used until a tool calls Malcolm, so a wrong URL or password surfaces as a failing tool call, not a failed launch.
+The server does not connect to Malcolm when it starts. If the URL or the password is wrong, the first tool call fails.
 
 ## 2. Register it with your client
 
-**Claude Code** — one command, no config file to find:
+The examples use the `uvx` command. If you installed another way, use the command from the table.
+
+### Claude Code
+
+Read the password into a variable first, so that it does not go into your shell history. Run this command alone, type the password, then press Enter:
 
 ```bash
-claude mcp add malcolm \
-  -e MALCOLM_URL=https://malcolm.example \
-  -e MALCOLM_USERNAME=analyst \
-  -e MALCOLM_PASSWORD='your-password' \
-  -e MALCOLM_SSL_VERIFY=/path/to/malcolm-ca.crt \
-  -- mcp-server-malcolm
+read -rs MALCOLM_PASSWORD
 ```
 
-Everything after `--` is the launch command; each `-e` is an environment variable injected into it. `claude mcp add --help` gives the signature as `claude mcp add [options] <name> <commandOrUrl> [args...]`, with `-e, --env <env...>` and `-s, --scope <scope>`.
-
-Registering, health-checking and removing a server, run end to end:
-
 ```bash
-$ claude mcp add malcolm-deploy-test -s local \
-    -e MALCOLM_URL=https://malcolm.example \
-    -e MALCOLM_USERNAME=analyst \
-    -e MALCOLM_PASSWORD='your-password' \
-    -e MALCOLM_SSL_VERIFY=false \
-    -- /tmp/mcp-malcolm-deploy/venv/bin/mcp-server-malcolm
-Added stdio MCP server malcolm-deploy-test with command: … to local config
-
-$ claude mcp list
-Checking MCP server health…
-malcolm-deploy-test: /tmp/mcp-malcolm-deploy/venv/bin/mcp-server-malcolm  - ✔ Connected
-
-$ claude mcp remove malcolm-deploy-test -s local
-Removed MCP server malcolm-deploy-test from local config
-```
-
-Pick where the entry is stored with `-s`:
-
-| Scope | Stored in | Use for |
-| --- | --- | --- |
-| `local` (default) | your own settings, this project only | credentials — nothing is committed |
-| `user` | your own settings, every project | a Malcolm you use everywhere |
-| `project` | `.mcp.json` at the repo root, **committed to git** | sharing with a team — never put a password here |
-
-The password in that command is a literal, so it goes into your shell history, and for as long as `claude mcp add` runs it sits in `ps` where every other process on the host can read it. Read it in first and pass the variable:
-
-```bash
-read -rs MALCOLM_PASSWORD && export MALCOLM_PASSWORD
-claude mcp add malcolm \
+claude mcp add malcolm --scope user \
   -e MALCOLM_URL=https://malcolm.example \
   -e MALCOLM_USERNAME=analyst \
   -e MALCOLM_PASSWORD="$MALCOLM_PASSWORD" \
-  -- mcp-server-malcolm
+  -- uvx mcp-server-malcolm@1.2.1
 ```
 
-`read -rs` keeps the typing off the screen, and the shell records the unexpanded `"$MALCOLM_PASSWORD"`, so history holds the variable name instead of the secret. The `ps` window during the `add` itself stays open, the same way `docker inspect` keeps a container's copy readable. Either route ends with the password in cleartext in `~/.claude.json`, mode 0600 on the machine this was checked on, so file permissions are the only thing protecting it there.
+Each `-e` sets one environment variable for the server. Everything after `--` is the command that starts it.
 
-`claude mcp get malcolm` prints the registered command and environment. Note that it prints `MALCOLM_PASSWORD` in cleartext, unmasked, so don't run it where the terminal is being recorded or shared.
+Check that Claude Code can start the server. This does not test the connection to Malcolm:
 
-For a `project`-scope entry, keep the secret in each person's shell rather than in the file:
+```bash
+claude mcp list
+```
+
+```text
+malcolm: uvx mcp-server-malcolm@1.2.1 - ✔ Connected
+```
+
+`--scope` sets where Claude Code stores the entry:
+
+| Scope | Stored in | Use for |
+| --- | --- | --- |
+| `user` | `~/.claude.json`, for every project | A Malcolm that you use everywhere |
+| `local` | `~/.claude.json`, for the current project only | A Malcolm that belongs to one project |
+| `project` | `.mcp.json` in the project folder, which you commit to git | A setup that a team shares. Never put a password here |
+
+The password is plain text in `~/.claude.json`. While `claude mcp add` runs, other processes on the same computer can read it from the process list.
+
+For the `project` scope, each person sets `MALCOLM_PASSWORD` in their own shell. The file contains only the name of the variable:
 
 ```json
 {
   "mcpServers": {
     "malcolm": {
-      "command": "mcp-server-malcolm",
-      "env": { "MALCOLM_PASSWORD": "${MALCOLM_PASSWORD}" }
-    }
-  }
-}
-```
-
-**Other MCP clients** — no equivalent CLI, so edit the client's own JSON config. The block is the same shape:
-
-```json
-{
-  "mcpServers": {
-    "malcolm": {
-      "command": "mcp-server-malcolm",
+      "command": "uvx",
+      "args": ["mcp-server-malcolm@1.2.1"],
       "env": {
         "MALCOLM_URL": "https://malcolm.example",
         "MALCOLM_USERNAME": "analyst",
-        "MALCOLM_PASSWORD": "your-password",
-        "MALCOLM_SSL_VERIFY": "/path/to/malcolm-ca.crt"
+        "MALCOLM_PASSWORD": "${MALCOLM_PASSWORD}"
       }
     }
   }
 }
 ```
 
-That exact block was verified by driving its `command` and `env` fields through the MCP Python SDK's own `stdio_client` and `ClientSession`, which is what a generic client does with them. No GUI client was launched here: Claude Desktop reads `claude_desktop_config.json` and other clients vary, per their own docs, which this project has not independently confirmed.
+### Other MCP clients
 
-If `mcp-server-malcolm` isn't on the `PATH` your client sees (common with a virtualenv), give the absolute path to the executable instead: `/path/to/.venv/bin/mcp-server-malcolm`.
+Add this block to the configuration file of the client. Claude Desktop uses `claude_desktop_config.json`. For other clients, read their documentation.
 
-## Other ways to install
+```json
+{
+  "mcpServers": {
+    "malcolm": {
+      "command": "uvx",
+      "args": ["mcp-server-malcolm@1.2.1"],
+      "env": {
+        "MALCOLM_URL": "https://malcolm.example",
+        "MALCOLM_USERNAME": "analyst",
+        "MALCOLM_PASSWORD": "your-password"
+      }
+    }
+  }
+}
+```
 
-`pip install mcp-server-malcolm` and bare `uvx mcp-server-malcolm` install the latest published release. A version number alone cannot tell you whether a checkout matches it — a tree carrying unreleased changes still reports the version of the last release — so install from source when you specifically want the code documented in this tree.
+If the client cannot find `uvx`, write its full path. `command -v uvx` prints it. Then restart the client.
 
-From a checkout:
+## 3. Check the connection
+
+Ask the agent to call `malcolm_ping`. The result is:
+
+```json
+{
+  "ping": "pong"
+}
+```
+
+If the call fails, read [Troubleshooting](troubleshooting.md). Malcolm uses a self-signed certificate by default, so a certificate error is common.
+
+## Run the code from a checkout
+
+A checkout can contain changes that are not released, but it reports the version of the last release.
 
 ```bash
 git clone https://github.com/nagameTW/mcp-server-malcolm.git
-cd mcp-server-malcolm
-pip install -e .
+uvx --from ./mcp-server-malcolm mcp-server-malcolm < /dev/null
 ```
 
-Or build a wheel and install it into a clean virtualenv, which is the path the commands on this page were verified through:
+To register the checkout, use its full path: `uvx --from /path/to/mcp-server-malcolm mcp-server-malcolm`.
 
-```bash
-$ uv build --out-dir /tmp/mcp-malcolm-deploy/dist
-Successfully built /tmp/mcp-malcolm-deploy/dist/mcp_server_malcolm-1.2.1.tar.gz
-Successfully built /tmp/mcp-malcolm-deploy/dist/mcp_server_malcolm-1.2.1-py3-none-any.whl
+## Start it by hand
 
-$ python3 -m venv /tmp/mcp-malcolm-deploy/venv
-$ /tmp/mcp-malcolm-deploy/venv/bin/pip install \
-    /tmp/mcp-malcolm-deploy/dist/mcp_server_malcolm-1.2.1-py3-none-any.whl
-```
+Use this only to find a problem. When you start the server in a terminal, it prints the write classes to stderr, then waits for JSON-RPC on stdin. It shows no prompt. Press Ctrl+C to stop it.
 
-That pulls 32 packages, most of them from `mcp>=2,<3` (resolved to `mcp 2.2.0` when 1.2.1 shipped). The wheel itself is `py3-none-any`, pure Python. On macOS 26/arm64 with Python 3.14.6, every compiled dependency (`cryptography`, `pydantic-core`, `rpds-py`, `cffi`) installed from a prebuilt `macosx_11_0_arm64` wheel, nothing built from source. PyPI publishes prebuilt wheels of the same dependencies for Linux on arm64 and x86_64, but no Linux or x86_64 install was run for these docs, so treat those as unverified.
-
-To run this branch without installing it anywhere permanent, point `uvx` or `pipx` at the checkout:
-
-```bash
-uvx --from /path/to/mcp-server-malcolm mcp-server-malcolm
-pipx run --spec /path/to/mcp-server-malcolm mcp-server-malcolm
-```
-
-## Running it by hand
-
-Only useful for troubleshooting. A stdio MCP server has no interactive interface: started from a terminal it sits silently waiting for JSON-RPC on stdin, which is what a working server looks like. It does print the enabled write classes to stderr on startup, so this confirms the flags took effect. Both entry points behave identically:
-
-```bash
-$ mcp-server-malcolm
-[mcp-server-malcolm] write classes: alerting=off arkime-tag=off hunt-job=off pcap-upload=off arkime-view=off
-
-$ python -m mcp_server_malcolm
-[mcp-server-malcolm] write classes: alerting=off arkime-tag=off hunt-job=off pcap-upload=off arkime-view=off
-```
+If the package is installed in the current Python environment, `python -m mcp_server_malcolm` does the same as `mcp-server-malcolm`.

@@ -30,7 +30,7 @@ body:
     id: version
     attributes:
       label: Server version
-      description: Output of `pip show mcp-server-malcolm`, or the git commit if you run from source.
+      description: The number after `@` or `==` in your install command, the output of `pip show mcp-server-malcolm`, or the git commit if you run from source.
       placeholder: 0.1.0
     validations:
       required: true

@@ -10,47 +10,83 @@
   <p><a href="README.md">English</a> | <a href="README.zh-TW.md">繁體中文</a></p>
 </div>
 
-Malcolm MCP Server 讓 AI agent 查詢 [Malcolm](https://malcolm.fyi) 裡的流量。伺服器使用 Malcolm 實際採用的欄位名稱與 filter 語法，agent 不必自行猜測。Claude Code、Claude Desktop、Cursor 等 MCP 客戶端都能使用。
+Malcolm MCP Server 讓 AI agent 查詢 [Malcolm](https://malcolm.fyi) 裡的網路流量。能啟動本機伺服器的 MCP 客戶端都可以使用，例如 Claude Code、Claude Desktop 與 Cursor。會寫入 Malcolm 的工具預設關閉。
 
-以下是範例問題，以及回答這些問題的工具：
+<img src="https://raw.githubusercontent.com/nagameTW/mcp-server-malcolm/main/docs/demo.gif" alt="終端機錄影：使用者請 Claude Code 分析 Modbus 流量的 Suricata 告警。Claude Code 呼叫兩次 malcolm_aggregate，再列出告警特徵與主機配對兩張表格，附上數量。">
 
-- 「列出過去 24 小時跟 192.0.2.15 有關的 Suricata 告警，順便查這個 IP 是 NetBox 裡哪台裝置。」使用 `malcolm_alerts` 與 `malcolm_netbox_lookup`。
-- 「過去一小時，各協定的 top talker 是誰？」使用 `malcolm_aggregate`。
-- 「列出 Zeek 從昨天的流量裡切出來的執行檔，附上 hash。」使用 `malcolm_file_scans`。
-- 「上傳這個 PCAP，再到已存的封包裡 hunt 這個字串。」使用 `malcolm_upload_pcap` 與 `arkime_create_hunt`。這兩個是 write 工具，預設關閉。
+錄影使用 Malcolm 專案公開的訓練資料。其他可以提出的問題：
 
-[錄影示範](docs/zh-TW/usage.md#示範)呈現 agent 回答 Modbus 告警問題的過程。
+- 「列出過去 24 小時跟 192.0.2.15 有關的 Suricata 告警，並查出這個 IP 屬於 NetBox 裡的哪台裝置。」
+- 「過去一小時，各協定流量最大的主機是哪些？」
+- 「列出 Zeek 從昨天的流量擷取出的執行檔，附上 hash。」
+
+## 選擇理由
+
+- **檢查欄位名稱。**查詢用到未索引的欄位時，Malcolm 會回傳空的結果，不會回報錯誤。搜尋沒有結果時，本伺服器會檢查查詢中的欄位，並回報 Malcolm 使用的名稱。
+- **支援兩套名稱。**Arkime 使用 `ip.src` 這類名稱，Malcolm 的其他部分使用 `source.ip` 這類名稱。agent 兩種都能查詢。
+- **代價是 context。**工具說明在每個 session 約占 34,000 個 token。[用不到的群組可以關閉](#工具)。
+
+已經知道要開啟哪個畫面時，適合使用 Malcolm 的儀表板或 Arkime viewer。固定的腳本不需要 AI 模型，適合使用 [Python 客戶端](docs/zh-TW/python.md)。
 
 ## 需求
 
-- Python 3.11 或更新版本。
-- 一個可使用 API 的 Malcolm，並能以 HTTPS 連線。
-- 一個 MCP 客戶端。
+- [uv](https://docs.astral.sh/uv/getting-started/installation/)，提供 `uvx` 指令。uv 會下載伺服器，需要時也會下載 Python 3.11 以上的版本。
+- 一個可使用 API 的 Malcolm，能以 HTTPS 連線，並有帳號與密碼。伺服器依 Malcolm 26.x 撰寫。
+- 一個 MCP 客戶端。以下步驟使用 Claude Code。
+
+已在 Linux 與 macOS 測試，未在 Windows 測試。版本列在[驗證頁](docs/zh-TW/verification.md#這些文件在哪裡測過)。
+
+伺服器只向設定的 Malcolm 送出請求。查詢結果會傳給 MCP 客戶端，再傳給客戶端使用的 AI 模型。
 
 ## 快速開始
 
-**1. 安裝伺服器。**接著在 stdin 關閉的狀態下啟動，他會印出 write class 的狀態，並以代碼 0 結束。
+**1. 下載並檢查伺服器。**這一步不會連線到 Malcolm。
 
 ```bash
-pip install mcp-server-malcolm
-mcp-server-malcolm < /dev/null
-# [mcp-server-malcolm] write classes: alerting=off arkime-tag=off hunt-job=off pcap-upload=off arkime-view=off
+uvx mcp-server-malcolm@1.2.1 < /dev/null
 ```
 
-**2. 註冊到 Claude Code。**把值換成實際的設定。
+輸出的最後一行是：
+
+```text
+[mcp-server-malcolm] write classes: alerting=off arkime-tag=off hunt-job=off pcap-upload=off arkime-view=off
+```
+
+**2. 輸入 Malcolm 的密碼。**執行指令後輸入密碼，再按 Enter。畫面不會顯示密碼，shell 歷史也不會記錄密碼。
 
 ```bash
-claude mcp add malcolm \
+read -rs MALCOLM_PASSWORD
+```
+
+**3. 把伺服器加入 Claude Code。**使用同一個終端機，並把 URL 與帳號換成實際的值。
+
+```bash
+claude mcp add malcolm --scope user \
   -e MALCOLM_URL=https://malcolm.example \
   -e MALCOLM_USERNAME=analyst \
-  -e MALCOLM_PASSWORD='your-password' \
-  -e MALCOLM_SSL_VERIFY=/path/to/malcolm-ca.crt \
-  -- mcp-server-malcolm
+  -e MALCOLM_PASSWORD="$MALCOLM_PASSWORD" \
+  -- uvx mcp-server-malcolm@1.2.1
 ```
 
-`--` 之後是啟動指令，每個 `-e` 為他設定一個環境變數。密碼若寫在這行指令裡，會留在 shell 歷史。避免的方式見[安裝頁](docs/zh-TW/install.md)，該頁也說明其他 MCP 客戶端與其他安裝方式。
+Claude Code 會把這些值以明文存在 `~/.claude.json`，密碼也包含在內。
 
-**3. 確認連線。**請 agent 呼叫 `malcolm_ping`。若呼叫失敗，閱讀[疑難排解](docs/zh-TW/troubleshooting.md)。最常見的原因是自簽憑證。
+**4. 確認連線。**啟動 `claude`，輸入「呼叫 malcolm_ping」。結果是：
+
+```json
+{
+  "ping": "pong"
+}
+```
+
+若出現錯誤：
+
+| 訊息包含 | 處理方式 |
+| --- | --- |
+| `CERTIFICATE_VERIFY_FAILED` | Malcolm 預設使用自簽憑證。[指定伺服器要信任的憑證](docs/zh-TW/troubleshooting.md#certificate_verify_failed)。 |
+| `401 Unauthorized` | 更正帳號或密碼。先[移除伺服器](#更新與移除)，再重做步驟 2 與 3。 |
+| `ConnectTimeout` 或 `All connection attempts failed` | 檢查 `MALCOLM_URL`，並確認這台電腦能連線到 Malcolm。 |
+
+Claude Desktop、Cursor 等其他客戶端，以及 `pipx` 與 Docker 的做法，見[安裝與註冊](docs/zh-TW/install.md)。由 coding agent 代為安裝時，提供 [docs/agent-install.md](docs/agent-install.md) 給 agent。
 
 ## 連線設定
 
@@ -59,9 +95,9 @@ claude mcp add malcolm \
 | `MALCOLM_URL` | `https://localhost` | Malcolm 的 base URL |
 | `MALCOLM_USERNAME` | `admin` | Basic auth 帳號 |
 | `MALCOLM_PASSWORD` | `admin` | Basic auth 密碼 |
-| `MALCOLM_SSL_VERIFY` | `true` | `true`、`false`，或 CA bundle 的路徑 |
+| `MALCOLM_SSL_VERIFY` | `true` | `true`、`false`，或 CA 憑證檔的路徑 |
 
-Malcolm 預設使用自簽憑證。連線到遠端的 Malcolm 時，把 `MALCOLM_SSL_VERIFY` 指向 CA bundle。憑證必須帶有符合主機名稱的 `subjectAltName`。Malcolm 自行產生的憑證沒有這個欄位，需另外安裝帶有他的憑證。只有在隔離的實驗環境才使用 `false`。所有變數列在[設定頁](docs/zh-TW/configuration.md)。
+所有變數列在[設定頁](docs/zh-TW/configuration.md)。
 
 ## 預設唯讀
 
@@ -91,47 +127,27 @@ write 工具分為五個 class，每個 class 有一個旗標。設定旗標之�
 - 原生 OpenSearch 寫入或原生 NetBox CRUD 的轉送，不論是否有旗標。
 - `streamable-http` 傳輸（只支援 stdio）。
 
-## 專案結構
+## 更新與移除
 
+更新時，先[閱讀變更內容](CHANGELOG.md)並移除伺服器，再以新的版本號重做快速開始。
+
+```bash
+claude mcp remove malcolm --scope user
 ```
-├── src/mcp_server_malcolm/    # 伺服器
-│   ├── server.py              #   註冊工具，套用 write 閘門
-│   ├── client.py              #   Malcolm 的 HTTP 客戶端
-│   ├── config.py              #   Write class 旗標
-│   ├── audit.py               #   稽核輸出
-│   └── tools/                 #   讀取工具。write 工具在 write/
-├── tests/                     # 測試
-├── scripts/
-│   └── api_parity_check.py    # 比對每個工具與 Malcolm API
-├── docs/
-│   ├── install.md             #   安裝、註冊、其他安裝方式
-│   ├── container.md           #   在容器裡執行
-│   ├── configuration.md       #   連線設定、所有變數
-│   ├── troubleshooting.md     #   第一次呼叫失敗
-│   ├── tools.md               #   讀取工具、write 工具、精簡
-│   ├── security.md            #   安全模型、稽核
-│   ├── usage.md               #   示範、filter 語法、範例
-│   ├── python.md              #   在 Python 直接使用
-│   ├── design.md              #   為什麼要有 MCP 這一層、協定細節
-│   ├── verification.md        #   一致性檢查、測試平台、API 端點
-│   └── zh-TW/                 #   本 README 連結的中文頁面
-├── Dockerfile                 # 容器映像
-├── server.json                # MCP Registry manifest
-├── SECURITY.md                # 回報漏洞
-├── CONTRIBUTING.md            # 貢獻方式
-└── CHANGELOG.md               # 各版本變更
+
+若要一併刪除下載的檔案：
+
+```bash
+uv cache clean mcp-server-malcolm
 ```
 
 ## 開發
 
 ```bash
-pip install -e . pytest pytest-asyncio ruff
-ruff check src tests
-ruff format --check src tests
-pytest
+./scripts/check.sh
 ```
 
-測試不需要 Malcolm。見 [CONTRIBUTING.md](CONTRIBUTING.md)。
+這個指令會執行 CI 的所有檢查。測試不需要 Malcolm。開 PR 前先閱讀 [CONTRIBUTING.md](CONTRIBUTING.md)。回報漏洞的方式見 [SECURITY.md](SECURITY.md)。
 
 ## 授權
 
