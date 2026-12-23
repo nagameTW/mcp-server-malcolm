@@ -120,7 +120,7 @@ malcolm: uvx mcp-server-malcolm@1.2.1 - ✔ Connected
 }
 ```
 
-若呼叫失敗，閱讀[疑難排解](troubleshooting.md)。Malcolm 預設使用自簽憑證，所以憑證錯誤很常見。
+若呼叫失敗，閱讀[疑難排解](troubleshooting.md)。Malcolm 安裝時產生的憑證無法通過驗證，所以憑證錯誤很常見。
 
 ## 執行 checkout 的程式碼
 

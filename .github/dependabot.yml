@@ -1,20 +1,18 @@
 version: 2
 updates:
-  # Python dependencies in uv.lock: checked monthly, one pull request for
-  # version updates and one for security fixes.
-  - package-ecosystem: uv
+  # Python dependencies: security fixes only, checked monthly, and grouped
+  # into a single pull request so it stays quiet. Routine version bumps are
+  # left off on purpose; this project has few dependencies and doesn't need
+  # a PR for every patch release.
+  - package-ecosystem: pip
     directory: "/"
     schedule:
       interval: monthly
-    # Wait before taking a new version. Security updates ignore the cooldown.
+    # Wait before a version update. Security updates ignore this.
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
     groups:
-      python:
-        applies-to: version-updates
-        patterns:
-          - "*"
       python-security:
         applies-to: security-updates
         patterns:
@@ -25,6 +23,7 @@ updates:
     directory: "/"
     schedule:
       interval: monthly
+    # Wait before a version update. Security updates ignore this.
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5

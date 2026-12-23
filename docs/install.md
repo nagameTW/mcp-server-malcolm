@@ -120,7 +120,7 @@ Ask the agent to call `malcolm_ping`. The result is:
 }
 ```
 
-If the call fails, read [Troubleshooting](troubleshooting.md). Malcolm uses a self-signed certificate by default, so a certificate error is common.
+If the call fails, read [Troubleshooting](troubleshooting.md). The certificate that the setup of Malcolm creates cannot be verified, so a certificate error is common.
 
 ## Run the code from a checkout
 

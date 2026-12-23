@@ -28,9 +28,8 @@ All notable changes to this project are recorded here. The format follows
 - The documentation installs the server with `uvx`. The earlier first command,
   `pip install`, fails on Debian, Ubuntu and similar systems. The README adds
   steps to update and remove the server, and a table of first-call errors.
-- The certificate instructions are corrected. A certificate needs the host name
-  of your Malcolm, and the one that Malcolm creates on its first start names
-  only `localhost`.
+- The certificate instructions move to the troubleshooting page, and give the
+  steps for each case.
 - The GitHub Actions in CI and release move to their current releases, still
   pinned to commit SHAs. `gh-action-pypi-publish` 1.14.3 carries a security fix
   of its own (GHSA-5xjx-3w67-w9x9).

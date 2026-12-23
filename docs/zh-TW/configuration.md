@@ -16,7 +16,7 @@
 
 這些預設值是從程式碼讀出來的（`client.py:340-350`）：三個連線變數都沒設時，server 會拿 `admin`/`admin` 去連 `https://localhost`。30 秒的 timeout 同樣是讀原始碼得來的，沒有實際計時。
 
-憑證驗證預設開啟。Malcolm 預設使用自簽憑證，所以要把 `MALCOLM_SSL_VERIFY` 設為簽發憑證的檔案路徑。憑證也必須包含 `MALCOLM_URL` 的主機名稱。Malcolm 首次啟動時產生的憑證只包含 `localhost`。步驟見 [CERTIFICATE_VERIFY_FAILED](troubleshooting.md#certificate_verify_failed)。`false` 會關閉驗證，只能用在隔離的實驗用電腦。經過網路時，密碼與查詢結果會送到未經驗證的主機。
+憑證驗證預設開啟。Malcolm 安裝時產生的憑證不包含主機名稱，無法通過驗證。先為 `MALCOLM_URL` 的主機名稱安裝憑證，再把 `MALCOLM_SSL_VERIFY` 設為簽發該憑證的 CA 憑證檔。步驟見 [CERTIFICATE_VERIFY_FAILED](troubleshooting.md#certificate_verify_failed)。`false` 會關閉驗證，只能用在隔離的實驗用電腦。經過網路時，密碼與查詢結果會送到未經驗證的主機。
 
 ## 設定參考
 

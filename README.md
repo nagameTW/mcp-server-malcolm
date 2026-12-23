@@ -71,7 +71,7 @@ claude mcp add malcolm --scope user \
 
 Claude Code stores these values, and the password, as plain text in `~/.claude.json`.
 
-**4. Check the connection.** Start `claude` and ask: "Call malcolm_ping." The result is:
+**4. Check the connection.** Start `claude` and ask: "Call malcolm_ping." The tool returns:
 
 ```json
 {
@@ -79,11 +79,13 @@ Claude Code stores these values, and the password, as plain text in `~/.claude.j
 }
 ```
 
+Now ask a question about your traffic. The [usage page](https://github.com/nagameTW/mcp-server-malcolm/blob/main/docs/usage.md) has examples.
+
 If you see an error instead:
 
 | Message contains | What to do |
 | --- | --- |
-| `CERTIFICATE_VERIFY_FAILED` | Malcolm uses a self-signed certificate by default. [Tell the server which certificate to trust](https://github.com/nagameTW/mcp-server-malcolm/blob/main/docs/troubleshooting.md#certificate_verify_failed). |
+| `CERTIFICATE_VERIFY_FAILED` | The certificate that the setup of Malcolm creates cannot be verified. [Choose one of two solutions](https://github.com/nagameTW/mcp-server-malcolm/blob/main/docs/troubleshooting.md#certificate_verify_failed). |
 | `401 Unauthorized` | Correct the user name or the password. [Remove the server](#update-and-uninstall), then do steps 2 and 3 again. |
 | `ConnectTimeout` or `All connection attempts failed` | Check `MALCOLM_URL`, and check that this computer can reach Malcolm. |
 
@@ -136,7 +138,7 @@ To update, [read the changes](https://github.com/nagameTW/mcp-server-malcolm/blo
 claude mcp remove malcolm --scope user
 ```
 
-To also delete the downloaded files:
+To also delete the server from the cache of uv:
 
 ```bash
 uv cache clean mcp-server-malcolm

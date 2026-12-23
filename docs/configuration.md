@@ -16,7 +16,7 @@ Defaults below are what `MalcolmClient.from_env` reads (`client.py:327-355`).
 
 These defaults are read from the code (`client.py:340-350`): with all three connection variables unset, the server sends `admin`/`admin` to `https://localhost`. The 30-second timeout is likewise a source read; it was not timed.
 
-Certificate verification is on by default. Malcolm uses a self-signed certificate by default, so set `MALCOLM_SSL_VERIFY` to the path of a certificate file that signs it. The certificate must also name the host in `MALCOLM_URL`. The certificate that Malcolm creates on its first start names only `localhost`. For the steps, read [CERTIFICATE_VERIFY_FAILED](troubleshooting.md#certificate_verify_failed). `false` turns verification off. Use it only on an isolated lab computer: over a network, it sends the password and the query results to a host that nothing has verified.
+Certificate verification is on by default. The certificate that the setup of Malcolm creates cannot pass it, because it does not contain a host name. Install a certificate for the host name in `MALCOLM_URL`, then set `MALCOLM_SSL_VERIFY` to the certificate file of the CA that signed it. For the steps, read [CERTIFICATE_VERIFY_FAILED](troubleshooting.md#certificate_verify_failed). `false` turns verification off. Use it only on an isolated lab computer: over a network, it sends the password and the query results to a host that nothing has verified.
 
 ## Configuration reference
 

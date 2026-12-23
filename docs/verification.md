@@ -24,9 +24,9 @@ so adding a tool without a parity check fails the run.
 
 | What | Where | When |
 | --- | --- | --- |
-| The README quick start, with `uvx` 0.13.1 and Claude Code 2.1.354, in a new home folder. The connection check used a local stub, not a Malcolm | Linux x86_64, Python 3.12.3 | 2026-12-23 |
+| The commands of the README quick start, with `uvx` 0.13.1 and Claude Code 2.1.354, in a new home folder. `malcolm_ping` was called through the MCP Python SDK, against a local stub | Linux x86_64, Python 3.12.3 | 2026-12-23 |
 | `uvx`, `pipx install` and `pipx run` of 1.2.1. `pip install` outside a virtual environment, which fails | Debian 13 container, x86_64, Python 3.13.5 | 2026-12-23 |
-| The messages in [Troubleshooting](troubleshooting.md), against a local stub with a self-signed certificate. `unable to get local issuer certificate` is from an earlier run | Linux x86_64 | 2026-12-23 |
+| The messages in [Troubleshooting](troubleshooting.md), against a local stub. `All connection attempts failed` is from an earlier run | Linux x86_64, Python 3.12.3 and 3.14.7 | 2026-12-23 |
 | `pip install` of 1.2.1 in a virtual environment, and registration in Claude Code | macOS 26, arm64, Python 3.14.6 | 1.2.1 release |
 | The JSON block for other clients, in its earlier form with `mcp-server-malcolm` as the command, through the `stdio_client` of the MCP Python SDK | macOS 26, arm64 | 1.2.1 release |
 | The calls in [Python (direct import)](python.md#python-direct-import) | Public training instance of Malcolm | 1.2.1 release |
@@ -34,7 +34,7 @@ so adding a tool without a parity check fails the run.
 
 Not tested: Windows, Claude Desktop and other clients with a graphical interface, and four of the five write classes against a real Malcolm. The notes in [Run in a container](container.md) were not run again for this revision.
 
-The statement about the first-start certificate comes from `nginx/scripts/docker_entrypoint.sh` in the Malcolm repository, read on 2026-12-23.
+The statement about the certificate that the setup of Malcolm creates comes from `generate_web_certs` in the Malcolm repository, read on 2026-12-23. A certificate of the same form failed against the stub.
 
 An installation of 1.2.1 has 32 packages. The server itself is pure Python. On both platforms above, `uvx` and `pip` used prebuilt packages for the dependencies that contain compiled code.
 

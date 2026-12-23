@@ -4,7 +4,7 @@ You are installing Malcolm MCP Server for your user. It lets an MCP client query
 
 - Source: <https://github.com/nagameTW/mcp-server-malcolm>, MIT license.
 - Version: `1.2.1`, from PyPI.
-- It changes only: the `malcolm` entry in `~/.claude.json`, and the download cache of `uv`.
+- It changes only: the `malcolm` entry in `~/.claude.json`, and the cache of `uv`.
 
 ## Rules
 
@@ -105,4 +105,4 @@ claude mcp remove malcolm --scope user
 uv cache clean mcp-server-malcolm
 ```
 
-This changes nothing in Malcolm.
+This removes the entry and the cached copy of the server. The dependencies stay in the cache of `uv`. This changes nothing in Malcolm.

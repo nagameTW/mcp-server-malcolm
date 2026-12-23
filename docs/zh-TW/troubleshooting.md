@@ -7,14 +7,21 @@
 ### CERTIFICATE_VERIFY_FAILED
 
 ```text
-Error executing tool malcolm_ping: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate (_ssl.c:1001)
+Error executing tool malcolm_ping: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1082)
 ```
 
-伺服器不信任 Malcolm 的憑證。Malcolm 預設使用自簽憑證。訊息的結尾可能不同，例如 `unable to get local issuer certificate` 或 `Hostname mismatch`。
+伺服器無法驗證 Malcolm 的憑證。訊息的結尾可能不同，例如 `self-signed certificate` 或 `Hostname mismatch`。
 
-1. 取得憑證檔。使用 Malcolm 的自簽憑證時，從 Malcolm 的安裝資料夾複製 `nginx/certs/cert.pem`。不可複製 `key.pem`。若憑證由組織簽發，使用組織的 CA 憑證。
+**若 Malcolm 仍使用安裝時產生的憑證，**任何設定都無法通過驗證，因為該憑證不包含主機名稱。選擇一種做法：
+
+- 為 Malcolm 的主機名稱安裝憑證。做法見 Malcolm 文件的 [TLS certificates](https://github.com/idaholab/Malcolm/blob/main/docs/authsetup.md#TLSCerts)。完成後繼續下方的步驟。
+- 只有在隔離的實驗用電腦，才設定 `MALCOLM_SSL_VERIFY=false`。警告：關閉驗證後，網路上的其他電腦可以假冒 Malcolm，並讀取密碼。
+
+**若 Malcolm 的憑證包含主機名稱，**指定簽發憑證的 CA：
+
+1. 取得該 CA 的憑證檔。`MALCOLM_URL` 的主機必須是 Malcolm 憑證中的名稱。
 2. 移除設定：`claude mcp remove malcolm --scope user`。
-3. 重新加入伺服器，並多加一個設定。填寫檔案的完整路徑：
+3. 重新加入伺服器，並設定 `MALCOLM_SSL_VERIFY`。填寫 CA 檔案的完整路徑：
 
 ```bash
 read -rs MALCOLM_PASSWORD
@@ -28,10 +35,6 @@ claude mcp add malcolm --scope user \
   -e MALCOLM_SSL_VERIFY=/path/to/malcolm-ca.crt \
   -- uvx mcp-server-malcolm@1.2.1
 ```
-
-若錯誤仍然出現，代表憑證未包含 `MALCOLM_URL` 的主機名稱。Malcolm 首次啟動時產生的憑證只包含 `localhost`。連線到遠端的 Malcolm 時，要安裝 `subjectAltName` 包含該主機名稱的憑證。
-
-警告：只有在隔離的實驗用電腦才設定 `MALCOLM_SSL_VERIFY=false`。關閉驗證後，網路上的其他電腦可以假冒 Malcolm，並讀取密碼。
 
 ### 工具名稱之後沒有文字
 

@@ -7,14 +7,21 @@ Find the text of your error below. The messages come from `malcolm_ping`.
 ### CERTIFICATE_VERIFY_FAILED
 
 ```text
-Error executing tool malcolm_ping: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate (_ssl.c:1001)
+Error executing tool malcolm_ping: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1082)
 ```
 
-The server does not trust the certificate of your Malcolm. Malcolm uses a self-signed certificate by default. The end of the message can differ, for example `unable to get local issuer certificate` or `Hostname mismatch`.
+The server cannot verify the certificate of your Malcolm. The end of the message can differ, for example `self-signed certificate` or `Hostname mismatch`.
 
-1. Get the certificate file. With the self-signed certificate of Malcolm, copy `nginx/certs/cert.pem` from the Malcolm installation folder. Do not copy `key.pem`. If your organization signed the certificate, use its CA certificate.
+**If Malcolm still has the certificate that its setup created,** no setting can verify it. That certificate does not contain a host name. Do one of these:
+
+- Install a certificate for the host name of your Malcolm. The Malcolm documentation describes this under [TLS certificates](https://github.com/idaholab/Malcolm/blob/main/docs/authsetup.md#TLSCerts). Then continue below.
+- On an isolated lab computer only, set `MALCOLM_SSL_VERIFY=false`. Warning: without verification, another computer on the network can pretend to be Malcolm and read your password.
+
+**If Malcolm has a certificate for its host name,** tell the server which CA signed it:
+
+1. Get the certificate file of that CA. The host in `MALCOLM_URL` must be a name in the Malcolm certificate.
 2. Remove the entry: `claude mcp remove malcolm --scope user`.
-3. Add the server again, with one more setting. Use the full path of the file:
+3. Add the server again with `MALCOLM_SSL_VERIFY`. Use the full path of the CA file:
 
 ```bash
 read -rs MALCOLM_PASSWORD
@@ -28,10 +35,6 @@ claude mcp add malcolm --scope user \
   -e MALCOLM_SSL_VERIFY=/path/to/malcolm-ca.crt \
   -- uvx mcp-server-malcolm@1.2.1
 ```
-
-If the error continues, the certificate does not name the host in `MALCOLM_URL`. The certificate that Malcolm creates on its first start names only `localhost`. For a remote Malcolm, install a certificate whose `subjectAltName` contains the host name that you use.
-
-Warning: set `MALCOLM_SSL_VERIFY=false` only on an isolated lab computer. Without verification, another computer on the network can pretend to be Malcolm and read your password.
 
 ### No text after the tool name
 

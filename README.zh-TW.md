@@ -70,7 +70,7 @@ claude mcp add malcolm --scope user \
 
 Claude Code 會把這些值以明文存在 `~/.claude.json`，密碼也包含在內。
 
-**4. 確認連線。**啟動 `claude`，輸入「呼叫 malcolm_ping」。結果是：
+**4. 確認連線。**啟動 `claude`，輸入「呼叫 malcolm_ping」。工具會回傳：
 
 ```json
 {
@@ -78,11 +78,13 @@ Claude Code 會把這些值以明文存在 `~/.claude.json`，密碼也包含在
 }
 ```
 
+接著就能詢問流量的問題。範例見[用法頁](docs/zh-TW/usage.md)。
+
 若出現錯誤：
 
 | 訊息包含 | 處理方式 |
 | --- | --- |
-| `CERTIFICATE_VERIFY_FAILED` | Malcolm 預設使用自簽憑證。[指定伺服器要信任的憑證](docs/zh-TW/troubleshooting.md#certificate_verify_failed)。 |
+| `CERTIFICATE_VERIFY_FAILED` | Malcolm 安裝時產生的憑證無法通過驗證。[選擇一種解決方式](docs/zh-TW/troubleshooting.md#certificate_verify_failed)。 |
 | `401 Unauthorized` | 更正帳號或密碼。先[移除伺服器](#更新與移除)，再重做步驟 2 與 3。 |
 | `ConnectTimeout` 或 `All connection attempts failed` | 檢查 `MALCOLM_URL`，並確認這台電腦能連線到 Malcolm。 |
 
@@ -135,7 +137,7 @@ write 工具分為五個 class，每個 class 有一個旗標。設定旗標之�
 claude mcp remove malcolm --scope user
 ```
 
-若要一併刪除下載的檔案：
+若要一併從 uv 的快取刪除伺服器：
 
 ```bash
 uv cache clean mcp-server-malcolm
